@@ -5,7 +5,7 @@
 #include "Shape.h"     // Подключаем заголовочный файл Shape.h
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class mycursach; } // Объявляем пространство имен для интерфейса
+namespace Ui { class mycursachClass; } // Объявляем пространство имен для интерфейса
 QT_END_NAMESPACE
 
 // Какую фигуру рисуем сейчас
@@ -34,7 +34,7 @@ private:
     // Создаёт фигуру текущего типа по двум точкам (начало и текущее положение мыши)
     Shape* createShape(const QPoint& start, const QPoint& current) const;
 
-    Ui::mycursach* ui; // Указатель на интерфейс
+    Ui::mycursachClass* ui; // Указатель на интерфейс
     std::vector<Shape*> m_shapes; // Массив готовых фигур
 
     Shape* m_preview = nullptr; // Фигура, которую сейчас "тянем" (предпросмотр)

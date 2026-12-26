@@ -10,7 +10,7 @@
 
 mycursach::mycursach(QWidget* parent)
     : QMainWindow(parent)
-    , ui(new Ui::mycursach)
+    , ui(new Ui::mycursachClass)
 {
     ui->setupUi(this);
     ui->statusBar->showMessage("Клавиши: 1 - круг, 2 - прямоугольник, 3 - линия. Фигура: круг");
