@@ -27,12 +27,15 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;    // мышь двигают с зажатой кнопкой
     void mouseReleaseEvent(QMouseEvent* event) override; // кнопку отпустили
 
-    // обработка клавиатуры: 1, 2, 3 выбирают тип фигуры
+    // обработка клавиатуры: 1, 2, 3 - тип фигуры, 4 - выделение, Delete - удалить
     void keyPressEvent(QKeyEvent* event) override;
 
 private:
     // Создаёт фигуру текущего типа по двум точкам (начало и текущее положение мыши)
     Shape* createShape(const QPoint& start, const QPoint& current) const;
+
+    // Возвращает верхнюю фигуру под точкой или nullptr, если там пусто
+    Shape* shapeAt(const QPoint& point) const;
 
     Ui::mycursachClass* ui; // Указатель на интерфейс
     std::vector<Shape*> m_shapes; // Массив готовых фигур
@@ -41,4 +44,9 @@ private:
     QPoint m_startPoint;        // Точка нажатия
     bool m_drawing = false;     // true, пока кнопка мыши зажата
     ShapeType m_currentType = ShapeType::Circle; // Выбранный тип фигуры
+
+    bool m_selectMode = false;    // true - режим выделения, false - режим рисования
+    Shape* m_selected = nullptr;  // Выделенная фигура (ей владеет m_shapes, отдельно не удаляем)
+    bool m_dragging = false;      // true, пока перетаскиваем выделенную фигуру
+    QPoint m_lastMousePos;        // Где была мышь в прошлый раз (для расчёта сдвига)
 };

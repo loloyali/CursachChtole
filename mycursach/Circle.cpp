@@ -24,5 +24,15 @@ bool Circle::contains(const QPoint& point) const
 	int dy = point.y() - m_center.y();
 
 	// ѕровер€ем, находитс€ ли точка внутри круга по гипотинузе
-	return (dx * dx + dy * dy) <= (m_radius * m_radius); 
- }
+	return (dx * dx + dy * dy) <= (m_radius * m_radius);
+}
+
+void Circle::moveBy(int dx, int dy)
+{
+	m_center += QPoint(dx, dy); // двигаем только центр, радиус не мен€етс€
+}
+
+QRect Circle::boundingRect() const
+{
+	return QRect(m_center.x() - m_radius, m_center.y() - m_radius, 2 * m_radius, 2 * m_radius);
+}

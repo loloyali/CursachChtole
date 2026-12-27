@@ -16,3 +16,13 @@ bool Rectangle::contains(const QPoint& point) const
 {
 	return m_rect.contains(point); // готовый метод Qt
 }
+
+void Rectangle::moveBy(int dx, int dy)
+{
+	m_rect.translate(dx, dy);
+}
+
+QRect Rectangle::boundingRect() const
+{
+	return m_rect;
+}

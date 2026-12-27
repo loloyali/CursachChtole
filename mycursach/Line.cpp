@@ -29,3 +29,15 @@ bool Line::contains(const QPoint& point) const
 	QPointF d = p - closest;
 	return (d.x() * d.x() + d.y() * d.y()) <= 25.0; // 5 * 5
 }
+
+void Line::moveBy(int dx, int dy)
+{
+	// Сдвигаем оба конца отрезка на одно и то же расстояние
+	m_p1 += QPoint(dx, dy);
+	m_p2 += QPoint(dx, dy);
+}
+
+QRect Line::boundingRect() const
+{
+	return QRect(m_p1, m_p2).normalized();
+}

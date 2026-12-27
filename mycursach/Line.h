@@ -12,4 +12,7 @@ public:
 
 	void draw(QPainter* painter) const override;
 	bool contains(const QPoint& point) const override;
+	void moveBy(int dx, int dy) override;
+	QRect boundingRect() const override;
 };
+
