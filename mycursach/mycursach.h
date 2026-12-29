@@ -37,6 +37,12 @@ private:
     // Возвращает верхнюю фигуру под точкой или nullptr, если там пусто
     Shape* shapeAt(const QPoint& point) const;
 
+    // Фабрика: по строке из файла создаёт нужную фигуру (nullptr, если строка неправильная)
+    Shape* shapeFromText(const QString& line) const;
+
+    void saveFile(); // Файл -> Сохранить
+    void openFile(); // Файл -> Открыть
+
     Ui::mycursachClass* ui; // Указатель на интерфейс
     std::vector<Shape*> m_shapes; // Массив готовых фигур
 

@@ -3,11 +3,12 @@
 Line::Line(const QPoint& p1, const QPoint& p2)
 	: m_p1(p1), m_p2(p2)
 {
+	m_color = Qt::red; // цвет по умолчанию
 }
 
 void Line::draw(QPainter* painter) const
 {
-	painter->setPen(QPen(Qt::red, 3));
+	painter->setPen(QPen(m_color, 3));
 	painter->drawLine(m_p1, m_p2);
 }
 
@@ -40,4 +41,12 @@ void Line::moveBy(int dx, int dy)
 QRect Line::boundingRect() const
 {
 	return QRect(m_p1, m_p2).normalized();
+}
+
+// Формат: Line x1 y1 x2 y2 цвет
+QString Line::toText() const
+{
+	return QString("Line %1 %2 %3 %4 %5")
+		.arg(m_p1.x()).arg(m_p1.y())
+		.arg(m_p2.x()).arg(m_p2.y()).arg(m_color.name());
 }

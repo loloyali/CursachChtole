@@ -4,6 +4,13 @@
 #include <QMouseEvent>
 #include <QKeyEvent>
 #include <QLineF>
+#include <QMenu>
+#include <QMenuBar>
+#include <QFile>
+#include <QTextStream>
+#include <QStringList>
+#include <QFileDialog>
+#include <QMessageBox>
 #include <algorithm> // std::find
 #include "Circle.h"
 #include "Rectangle.h"
@@ -14,6 +21,18 @@ mycursach::mycursach(QWidget* parent)
     , ui(new Ui::mycursachClass)
 {
     ui->setupUi(this);
+
+    // Меню "Файл" создаём кодом
+    QMenu* fileMenu = ui->menuBar->addMenu("Файл");
+
+    QAction* openAction = fileMenu->addAction("Открыть...");
+    openAction->setShortcut(QKeySequence::Open); // Ctrl+O
+    connect(openAction, &QAction::triggered, this, &mycursach::openFile);
+
+    QAction* saveAction = fileMenu->addAction("Сохранить...");
+    saveAction->setShortcut(QKeySequence::Save); // Ctrl+S
+    connect(saveAction, &QAction::triggered, this, &mycursach::saveFile);
+
     ui->statusBar->showMessage("Клавиши: 1 - круг, 2 - прямоугольник, 3 - линия, 4 - выделение, Delete - удалить. Фигура: круг");
 }
 
@@ -54,6 +73,112 @@ Shape* mycursach::shapeAt(const QPoint& point) const
             return *it;
     }
     return nullptr;
+}
+
+// Фабрика фигур: первое слово строки говорит, какой класс создать
+Shape* mycursach::shapeFromText(const QString& line) const
+{
+    QStringList parts = line.simplified().split(' '); // делим строку на слова
+    if (parts.size() < 2)
+        return nullptr;
+
+    QString type = parts.first();  // первое слово - тип
+    QColor color(parts.last());    // последнее слово - цвет
+    if (!color.isValid())
+        return nullptr;
+
+    // Всё, что между ними, - числа
+    std::vector<int> n;
+    for (int i = 1; i < parts.size() - 1; ++i)
+    {
+        bool ok = false;
+        n.push_back(parts[i].toInt(&ok));
+        if (!ok)
+            return nullptr;
+    }
+
+    Shape* shape = nullptr;
+    if (type == "Circle" && n.size() == 3)
+        shape = new Circle(QPoint(n[0], n[1]), n[2]);
+    else if (type == "Rectangle" && n.size() == 4)
+        shape = new Rectangle(QPoint(n[0], n[1]), QPoint(n[2], n[3]));
+    else if (type == "Line" && n.size() == 4)
+        shape = new Line(QPoint(n[0], n[1]), QPoint(n[2], n[3]));
+
+    if (shape != nullptr)
+        shape->setColor(color);
+
+    return shape;
+}
+
+void mycursach::saveFile()
+{
+    QString path = QFileDialog::getSaveFileName(this, "Сохранить рисунок", "", "Рисунок (*.txt)");
+    if (path.isEmpty())
+        return; // пользователь нажал "Отмена"
+
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        QMessageBox::warning(this, "Ошибка", "Не удалось сохранить файл");
+        return;
+    }
+
+    QTextStream out(&file);
+    for (Shape* shape : m_shapes)
+    {
+        out << shape->toText() << "\n"; // полиморфизм: каждая фигура сама знает свой формат
+    }
+
+    ui->statusBar->showMessage("Рисунок сохранён");
+}
+
+void mycursach::openFile()
+{
+    QString path = QFileDialog::getOpenFileName(this, "Открыть рисунок", "", "Рисунок (*.txt)");
+    if (path.isEmpty())
+        return;
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        QMessageBox::warning(this, "Ошибка", "Не удалось открыть файл");
+        return;
+    }
+
+    // Сначала читаем во временный массив, чтобы не потерять рисунок из-за плохого файла
+    std::vector<Shape*> loaded;
+    QTextStream in(&file);
+    while (!in.atEnd())
+    {
+        QString line = in.readLine();
+        if (line.trimmed().isEmpty())
+            continue;
+
+        Shape* shape = shapeFromText(line);
+        if (shape == nullptr)
+        {
+            for (Shape* s : loaded)
+                delete s;
+            QMessageBox::warning(this, "Ошибка", "Неправильная строка в файле: " + line);
+            return;
+        }
+        loaded.push_back(shape);
+    }
+
+    // Удаляем старые фигуры и ставим загруженные
+    for (Shape* shape : m_shapes)
+        delete shape;
+    delete m_preview;
+
+    m_shapes = loaded;
+    m_preview = nullptr;
+    m_selected = nullptr; // старые указатели больше недействительны
+    m_drawing = false;
+    m_dragging = false;
+
+    update();
+    ui->statusBar->showMessage("Рисунок загружен");
 }
 
 void mycursach::paintEvent(QPaintEvent* event)
